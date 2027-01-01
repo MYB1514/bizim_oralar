@@ -1,131 +1,97 @@
-/// Kelime ve sözlük açıklaması modeli
+import 'package:excel/excel.dart';
+import 'package:flutter/services.dart' show rootBundle;
+
 class WordItem {
   final String word;
   final String description;
+  final int? _excelLength;
 
-  const WordItem({required this.word, required this.description});
+  const WordItem({
+    required this.word,
+    required this.description,
+    int? letterCount,
+  }) : _excelLength = letterCount;
 
-  int get length => word.length;
+  /// Boşluksuz harf sayısı (mevcut `wordPlan` ve `w.length` çağrılarıyla uyumlu)
+  int get length => _excelLength ?? word.length;
+
+  @override
+  String toString() => "WordItem(word: '$word', description: '$description')";
 }
 
-/// İpucu genişletilmiş kelimeler
-const List<WordItem> allWords = [
-  WordItem(word: 'ACELE', description: 'Bir işin zaman kaybetmeden, çabucak yapılmasını isteme veya gerektirme durumu.'),
-  WordItem(word: 'AMEL', description: 'Yapılan iş; özellikle insanın iyi veya kötü sayılan davranışları.'),
-  WordItem(word: 'AMME', description: 'Toplumun bütününü ilgilendiren, herkese ait olan şey veya topluluk.'),
-  WordItem(word: 'CEHD', description: 'Bir amaca ulaşmak için var gücüyle uğraşma, didinme.'),
-  WordItem(word: 'CENK', description: 'İki ordu veya iki taraf arasında yapılan silahlı çarpışma.'),
-  WordItem(word: 'DAVA', description: 'Haklı olduğunu öne sürerek mahkemeye götürülen anlaşmazlık veya savunulan fikir.'),
-  WordItem(word: 'EMİN', description: 'Kendisine güvenilen, içinde kuşku bulunmayan kimse veya yer.'),
-  WordItem(word: 'ESİR', description: 'Savaşta düşman eline düşen veya özgürlüğü elinden alınmış kimse.'),
-  WordItem(word: 'FERD', description: 'Toplumu oluşturan insanların her biri, tek kişi.'),
-  WordItem(word: 'FEZA', description: 'Gök cisimlerinin içinde bulunduğu sonsuz boşluk.'),
-  WordItem(word: 'HARB', description: 'Devletlerin silahlı güçlerle yaptığı büyük mücadele.'),
-  WordItem(word: 'KAZA', description: 'İl ile köy arasında yer alan, kaymakamın yönettiği idare birimi.'),
-  WordItem(word: 'REMZ', description: 'Soyut bir düşünceyi anlatan işaret veya biçim.'),
-  WordItem(word: 'ŞART', description: 'Bir işin olabilmesi için önceden yerine gelmesi gereken durum.'),
-  WordItem(word: 'ABİDE', description: 'Önemli bir olayı veya kişiyi gelecek kuşaklara hatırlatmak için dikilen büyük yapı.'),
-  WordItem(word: 'AHENK', description: 'Seslerin, renklerin veya parçaların birbirine güzelce uyması.'),
-  WordItem(word: 'ALAKA', description: 'Bir kimseye veya konuya karşı duyulan merak, yakınlık ve bağ.'),
-  WordItem(word: 'CELSE', description: 'Mahkemenin veya meclisin bir toplanışta yaptığı görüşme bölümü.'),
-  WordItem(word: 'DAVET', description: 'Birini bir toplantıya, yemeğe veya bir yere çağırma.'),
-  WordItem(word: 'DELİL', description: 'Bir iddianın doğru olup olmadığını ortaya koymaya yarayan iz, belge veya söz.'),
-  WordItem(word: 'DEVRE', description: 'Başlangıcı ve sonu belli olan zaman bölümü.'),
-  WordItem(word: 'FAYDA', description: 'Bir şeyin insana sağladığı iyi sonuç, işe yararlık.'),
-  WordItem(word: 'HAYAT', description: 'Doğumdan ölüme kadar geçen süre ve canlı olma hali.'),
-  WordItem(word: 'İDARE', description: 'Bir kurumu, topluluğu veya işi çekip çevirme.'),
-  WordItem(word: 'İKMAL', description: 'Eksik kalanı tamamlama, bitirme.'),
-  WordItem(word: 'İLHAM', description: 'Sanatçının gönlüne doğan, yaratmaya iten düşünce veya duygu.'),
-  WordItem(word: 'İTİNA', description: 'Bir işi yaparken gösterilen dikkat ve titizlik.'),
-  WordItem(word: 'KADER', description: 'İnsanın başına gelecek olayların önceden belirlendiği inancındaki alın yazısı.'),
-  WordItem(word: 'KANUN', description: 'Yetkili meclisin çıkardığı, herkesin uymak zorunda olduğu yazılı kural.'),
-  WordItem(word: 'KEŞİF', description: 'Gizli veya bilinmeyen bir şeyi ortaya çıkarma; araştırıp bulma.'),
-  WordItem(word: 'MİRAS', description: 'Ölen birinden yakınlarına kalan mal, mülk veya manevi değer.'),
-  WordItem(word: 'NEBAT', description: 'Toprağa kök salarak büyüyen her türlü canlı; ot, ağaç, çiçek.'),
-  WordItem(word: 'NESİL', description: 'Aşağı yukarı aynı yıllarda doğmuş insanların oluşturduğu topluluk.'),
-  WordItem(word: 'NİZAM', description: 'Bir şeyin belli kurallara göre kurulmuş sırası ve işleyişi.'),
-  WordItem(word: 'NUTUK', description: 'Kalabalık bir topluluğa karşı yapılan coşkulu konuşma.'),
-  WordItem(word: 'REFAH', description: 'Bolluk ve rahatlık içinde yaşama durumu.'),
-  WordItem(word: 'ŞÜPHE', description: 'Bir şeyin doğruluğundan emin olamama duygusu.'),
-  WordItem(word: 'TALEP', description: 'Bir şeyin yapılmasını veya verilmesini isteme.'),
-  WordItem(word: 'TEZAD', description: 'İki düşünce veya durum arasındaki karşıtlık.'),
-  WordItem(word: 'ZAFER', description: 'Savaşta veya zorlu bir mücadelede elde edilen üstünlük.'),
-  WordItem(word: 'AHLAK', description: 'Bir toplumda kişilerin uyması beklenen iyi davranış kuralları.'),
-  WordItem(word: 'ALAKALI', description: 'Bir kimseyle veya konuyla bağlantısı bulunan.'),
-  WordItem(word: 'BAKİYE', description: 'Bir bütünden harcandıktan veya alındıktan sonra geriye kalan.'),
-  WordItem(word: 'CETVEL', description: 'Düz çizgi çizmeye yarayan araç; ayrıca sütunlu liste.'),
-  WordItem(word: 'ENDİŞE', description: 'Kötü bir şey olacağı düşüncesiyle duyulan iç sıkıntısı.'),
-  WordItem(word: 'HAMLE', description: 'Bir amaca ulaşmak için yapılan ani ve güçlü atılım.'),
-  WordItem(word: 'HASRET', description: 'Uzakta olan bir kimseyi veya yeri görme isteği.'),
-  WordItem(word: 'HİKAYE', description: 'Yaşanmış veya tasarlanmış olayları anlatan kısa yazı türü.'),
-  WordItem(word: 'HÜRMET', description: 'Büyüklere veya değerli şeylere karşı gösterilen ölçülü davranış.'),
-  WordItem(word: 'HÜVİYET', description: 'Bir kimsenin kim olduğunu belirleyen özellikler veya onu gösteren belge.'),
-  WordItem(word: 'İDRAK', description: 'Bir şeyin anlamını akılla kavrayıp farkına varma.'),
-  WordItem(word: 'İHTİMAL', description: 'Bir şeyin gerçekleşebilir olma durumu.'),
-  WordItem(word: 'İMTİHAN', description: 'Bilgiyi veya yeteneği ölçmek için yapılan yoklama.'),
-  WordItem(word: 'İTİBAR', description: 'Bir kimsenin toplumda gördüğü değer ve güven.'),
-  WordItem(word: 'İKTİBAS', description: 'Başka bir eserden söz veya parça aktarma.'),
-  WordItem(word: 'KANAAT', description: 'Elindekiyle yetinme; ayrıca bir konuda edinilen görüş.'),
-  WordItem(word: 'KELİME', description: 'Anlamı olan, tek başına veya cümlede kullanılan ses topluluğu.'),
-  WordItem(word: 'LAYİHA', description: 'Bir konuda görüş veya öneri bildiren resmi yazı; kanun taslağı.'),
-  WordItem(word: 'MAHRUM', description: 'İstediği veya gereksindiği bir şeyden yoksun kalan.'),
-  WordItem(word: 'MAHSUL', description: 'Tarladan, bahçeden veya emekten elde edilen verim.'),
-  WordItem(word: 'MEFHUM', description: 'Nesnelerin ortak yanlarından zihinde oluşan genel düşünce.'),
-  WordItem(word: 'MEKTEP', description: 'Öğrencilerin topluca ders gördüğü eğitim yeri.'),
-  WordItem(word: 'MESKEN', description: 'İnsanın içinde oturup barındığı yer, ev.'),
-  WordItem(word: 'MEŞHUR', description: 'Herkes tarafından bilinen, adı her yerde duyulan.'),
-  WordItem(word: 'MİSAFİR', description: 'Bir eve veya yere geçici olarak gelip ağırlanan kimse.'),
-  WordItem(word: 'MÜDDET', description: 'Bir işin başlayıp bitmesine kadar geçen zaman.'),
-  WordItem(word: 'MÜJDE', description: 'İnsanı sevindiren, beklenen iyi haber.'),
-  WordItem(word: 'MÜMKÜN', description: 'Yapılabilen veya gerçekleşebilen.'),
-  WordItem(word: 'NETİCE', description: 'Bir olayın veya çalışmanın sonunda ortaya çıkan durum.'),
-  WordItem(word: 'SAADET', description: 'İnsanın içinin huzur ve sevinçle dolu olması.'),
-  WordItem(word: 'SOHBET', description: 'Dostlar arasında yapılan tatlı ve samimi konuşma.'),
-  WordItem(word: 'ŞAHİD', description: 'Bir olayı gören ve gördüğünü anlatan kimse.'),
-  WordItem(word: 'TABAKA', description: 'Üst üste duran düzeylerden veya katlardan her biri.'),
-  WordItem(word: 'TAHSİL', description: 'Okulda bilgi edinme; ayrıca alacağı toplama.'),
-  WordItem(word: 'TEKLİF', description: 'Kabul edilmesi için ileri sürülen düşünce veya istek.'),
-  WordItem(word: 'TEMİNAT', description: 'Bir sözün veya borcun yerine getirileceğine dair verilen güvence.'),
-  WordItem(word: 'TEŞVİK', description: 'Birini bir işi yapması için isteklendirme.'),
-  WordItem(word: 'TİCARET', description: 'Kazanç amacıyla yapılan alım satım işi.'),
-  WordItem(word: 'ZİRAAT', description: 'Toprağı işleyip ürün yetiştirme uğraşı.'),
-  WordItem(word: 'ASAYİŞ', description: 'Bir yerde düzenin ve güvenliğin sağlanmış olması.'),
-  WordItem(word: 'BEDBAHT', description: 'Talihi kötü giden, yüzü gülmeyen kimse.'),
-  WordItem(word: 'BUHRAN', description: 'Kişinin veya ülkenin içine düştüğü ağır sıkıntı dönemi, kriz.'),
-  WordItem(word: 'FAZİLET', description: 'İnsanı iyiliğe yönelten üstün ahlak niteliği.'),
-  WordItem(word: 'HÜRRİYET', description: 'Kimsenin baskısı altında olmadan dilediği gibi davranabilme.'),
-  WordItem(word: 'İHTİRAM', description: 'Değer verilen birine karşı gösterilen derin saygı.'),
-  WordItem(word: 'İHTİŞAM', description: 'Göz kamaştıran büyüklük ve gösteriş.'),
-  WordItem(word: 'İNKILAB', description: 'Toplum düzeninde kısa sürede yapılan köklü değişiklik.'),
-  WordItem(word: 'MÜDAFAA', description: 'Saldırıya veya suçlamaya karşı koyup koruma.'),
-  WordItem(word: 'MÜNAKAŞA', description: 'Farklı düşüncedeki kişilerin sert biçimde konuşup çekişmesi.'),
-  WordItem(word: 'TABİİYET', description: 'Bir devlete veya güce bağlı olma durumu.'),
-  WordItem(word: 'TECRÜBE', description: 'Yaşayarak ve deneyerek kazanılan bilgi birikimi.'),
-  WordItem(word: 'TERCÜME', description: 'Bir dildeki sözü veya yazıyı başka dile aktarma.'),
-  WordItem(word: 'TESELLİ', description: 'Üzgün birinin acısını hafifletecek söz veya davranış.'),
-  WordItem(word: 'VAZİFE', description: 'Bir kimsenin yapmakla yükümlü olduğu iş.'),
-  WordItem(word: 'MEDENİYET', description: 'Bir toplumun bilim, sanat ve yaşayışta ulaştığı gelişmişlik düzeyi.'),
-  WordItem(word: 'MEMNUNİYET', description: 'Bir durumdan hoşnut olma, sevinç duyma.'),
-  WordItem(word: 'MÜREKKEP', description: 'Birden fazla parçanın birleşmesiyle oluşan; yazı yazılan boyalı sıvı.'),
-  WordItem(word: 'MÜTEFEKKİR', description: 'Derin düşünen, fikir üreten aydın kimse.'),
-  WordItem(word: 'ŞAHSİYYET', description: 'Bir insanı başkalarından ayıran karakter yapısı.'),
-  WordItem(word: 'TEŞKİLAT', description: 'Ortak bir amaç için kurulmuş düzenli yapı.'),
-  WordItem(word: 'MESULİYET', description: 'Yapılan işin sonucunu üstlenme durumu.'),
-  WordItem(word: 'MÜSTAKİL', description: 'Başka bir şeye bağlı olmayan, kendi başına duran.'),
-  WordItem(word: 'MÜNEVVER', description: 'Okumuş, bilgili, çevresine ışık tutan kimse.'),
-  WordItem(word: 'MÜTERCİM', description: 'Yazılı bir metni bir dilden ötekine aktaran kimse.'),
-  WordItem(word: 'RASATHANE', description: 'Gök olaylarını araçlarla izleyip inceleyen kurum.'),
-  WordItem(word: 'HARİKULADE', description: 'Görenleri şaşırtacak kadar güzel, eşi az bulunur.'),
-  WordItem(word: 'FEDAKARLIK', description: 'Başkası veya bir amaç uğruna kendi çıkarından vazgeçme.'),
-  WordItem(word: 'MÜSAMAHA', description: 'Kusurları veya farklılıkları anlayışla karşılama.'),
-  WordItem(word: 'MUHAFAZAKAR', description: 'Gelenekleri ve var olan değerleri korumaktan yana olan.'),
-  WordItem(word: 'MÜNASEBET', description: 'İki şey veya kişi arasındaki bağ, ilişki.'),
-  WordItem(word: 'MECBURİYET', description: 'Bir şeyi yapmaktan kaçınamama durumu.'),
-  WordItem(word: 'MÜTEHASSIS', description: 'Belli bir alanda derin bilgi sahibi olan kimse, uzman.'),
-  WordItem(word: 'MİSAFİRPERVER', description: 'Evine geleni güler yüzle karşılayıp ağırlamayı seven.'),
-  WordItem(word: 'BEYNELMİLEL', description: 'Birçok ülkeyi ilgilendiren, devletler arasında olan.'),
-  WordItem(word: 'FEVKALADE', description: 'Alışılmışın çok üstünde, olağanüstü güzel.'),
-  WordItem(word: 'MÜKAFATLANDIRMAK', description: 'Başarılı birine emeğinin karşılığında armağan vermek.'),
-  WordItem(word: 'MUHASEBECİ', description: 'Bir işyerinin gelir gider hesaplarını tutan kimse.'),
-  WordItem(word: 'CİHANŞÜMUL', description: 'Bütün dünyayı kapsayan, her yerde geçerli olan.'),
-];
+/// Uygulama açılışında doldurulur.
+List<WordItem> allWords = [];
+
+class WordLoader {
+  static bool _loaded = false;
+
+  static Future<void> loadFromAsset(
+    String assetPath, {
+    String sheetName = 'Kelimeler',
+  }) async {
+    if (_loaded && allWords.isNotEmpty) return;
+
+    final byteData = await rootBundle.load(assetPath);
+    final bytes = byteData.buffer.asUint8List(
+      byteData.offsetInBytes,
+      byteData.lengthInBytes,
+    );
+
+    final excel = Excel.decodeBytes(bytes);
+    final sheet = excel.tables[sheetName] ??
+        (excel.tables.isNotEmpty ? excel.tables.values.first : null);
+
+    if (sheet == null || sheet.rows.isEmpty) {
+      allWords = [];
+      return;
+    }
+
+    final List<WordItem> parsed = [];
+
+    // 0. satır başlık: Kelime | Anlam | Harf Sayısı
+    for (int i = 1; i < sheet.rows.length; i++) {
+      final row = sheet.rows[i];
+      if (row.isEmpty) continue;
+
+      final rawWord = _readText(row[0]?.value);
+      if (rawWord.isEmpty) continue;
+
+      // Ayrı yazılan (boşluk içeren) kelimeleri oyuna dahil etme
+      if (rawWord.contains(' ')) continue;
+
+      final description =
+          row.length > 1 ? _readText(row[1]?.value) : '';
+
+      final excelLength =
+          row.length > 2 ? _readInt(row[2]?.value) : null;
+
+      parsed.add(
+        WordItem(
+          word: rawWord,
+          description: description,
+          letterCount: excelLength,
+        ),
+      );
+    }
+
+    allWords = parsed;
+    _loaded = true;
+  }
+
+  static String _readText(CellValue? cell) {
+    return switch (cell) {
+      TextCellValue(:final value) => (value.text ?? '').trim(),
+      null => '',
+      _ => cell.toString().trim(),
+    };
+  }
+
+  static int? _readInt(CellValue? cell) {
+    return switch (cell) {
+      IntCellValue(:final value) => value,
+      DoubleCellValue(:final value) => value.toInt(),
+      null => null,
+      _ => int.tryParse(cell.toString().trim()),
+    };
+  }
+}

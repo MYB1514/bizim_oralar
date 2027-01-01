@@ -202,10 +202,27 @@ String formatTime(Duration d) =>
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final prefs = await SharedPreferences.getInstance();
-  themeMode.value =
-      (prefs.getBool(themeKey) ?? true) ? ThemeMode.dark : ThemeMode.light;
-  runApp(const BizimOralarApp());
+
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    themeMode.value =
+        (prefs.getBool(themeKey) ?? true) ? ThemeMode.dark : ThemeMode.light;
+
+    await WordLoader.loadFromAsset('assets/Kelime_Listesi.xlsx');
+    if (allWords.isEmpty) throw Exception('Excel okundu ama kelime bulunamadı');
+
+    runApp(const BizimOralarApp());
+  } catch (e, s) {
+    debugPrint('$e\n$s');
+    runApp(MaterialApp(
+      home: Scaffold(
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: SelectableText('HATA:\n$e\n\n$s'),
+        ),
+      ),
+    ));
+  }
 }
 
 class BizimOralarApp extends StatelessWidget {
